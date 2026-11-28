@@ -5,7 +5,7 @@
   home.file.".vbar.ini".text = ''
     theme = catppuccin mocha
     [bar]
-    position = bottom
+    position = top
     thickness = 10
 
     modules-left = $launcher,workspaces,layout

@@ -1,4 +1,5 @@
 // still a WIP, not tested very much
+// also lacks much functionality
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
@@ -10,6 +11,11 @@ ShellRoot {
 
     readonly property string desktopDir: Quickshell.env("HOME") + "/Desktop"
     readonly property string targetScreen: ""   // empty => first screen
+    readonly property var textExts: ["txt", "md", "conf", "cfg", "ini", "log", "nix", "sh", "py", "lua",
+                                     "rs", "c", "cpp", "h", "hpp", "js", "ts", "qml", "json", "jsonc", "toml", "yaml", "yml",
+                                     "xml", "html", "css", "csv"]
+    readonly property var imageExts: ["png", "jpg", "jpeg", "webp", "gif", "bmp", "svg"]
+    property bool showIcons: true
 
     function pickScreen() {
         const list = Quickshell.screens;
@@ -53,14 +59,56 @@ ShellRoot {
                 sortCaseSensitive: false
             }
 
+            Rectangle {
+                id: ctxMenu
+                visible: false
+                z: 10
+                width: 150
+                height: 30
+                radius: 6
+                property bool hovered: false
+                color: ctxMenu.hovered ? "#313244" : "#11111b"
+                border.width: 1
+                border.color: "#446"
+
+                Text {
+                    anchors.centerIn: parent
+                    text: shell.showIcons ? "hide icons" : "show icons"
+                    color: "white"
+                    font.pixelSize: 13
+                }
+
+                MouseArea {
+                    id: ctxMenuMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onEntered: ctxMenu.hovered = true
+                    onExited: ctxMenu.hovered = false
+                    onClicked: {
+                        ctxMenu.visible = false;
+                        shell.showIcons = !shell.showIcons;
+                    }
+                }
+            }
+
             // the windows-y band thingy it's so cool and satisfying~
             MouseArea {
                 id: bg
                 anchors.fill: parent
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
                 property point origin
                 property var base: ({})
 
                 onPressed: (m) => {
+                    if (m.button === Qt.RightButton) {
+                        ctxMenu.x = m.x;
+                        ctxMenu.y = m.y;
+                        ctxMenu.visible = true;
+                        menuTimer.restart();
+                        return;
+                    }
+
+                    ctxMenu.visible = false;
                     origin = Qt.point(m.x, m.y);
                     base = (m.modifiers & Qt.ControlModifier) ? Object.assign({}, view.selection) : ({});
                     view.selection = base;
@@ -88,6 +136,7 @@ ShellRoot {
                 model: folder
                 delegate: Item {
                     id: it
+                    visible: showIcons
                     required property int index
                     required property string filePath
                     required property string fileName
@@ -107,7 +156,7 @@ ShellRoot {
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: 3
-                        radius: 6
+                        radius: 0
                         color: it.selected ? "#55ffffff" : "transparent"
                         border.width: it.selected ? 1 : 0
                         border.color: "#99ffffff"
@@ -133,7 +182,6 @@ ShellRoot {
                         width: view.cellW - 10
                         text: it.fileName
                         color: "white"
-                        // TODO: make the colors declarative somehow idk
                         style: Text.Outline
                         styleColor: "#cc000000"
                         font.pixelSize: 12
@@ -145,7 +193,15 @@ ShellRoot {
 
                     MouseArea {
                         anchors.fill: parent
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onPressed: (m) => {
+                            if (m.button === Qt.RightButton) {
+                                ctxMenu.x = it.x + m.x;
+                                ctxMenu.y = it.y + m.y;
+                                ctxMenu.visible = true;
+                                menuTimer.restart();
+                                return;
+                            }
                             const s = (m.modifiers & Qt.ControlModifier) ? Object.assign({}, view.selection) : ({});
                             if ((m.modifiers & Qt.ControlModifier) && s[it.filePath]) delete s[it.filePath];
                             else s[it.filePath] = true;
