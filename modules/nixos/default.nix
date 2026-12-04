@@ -12,6 +12,7 @@
     ./security
     ./services
     ./settings.nix
+    ./sudo.nix
     ./users
     ./virtualisation.nix
     # keep-sorted end
