@@ -21,8 +21,8 @@
       epkgs.lsp-ui
       epkgs.magit
       epkgs.marginalia
-      epkgs.nerd-icons
       epkgs.neotree
+      epkgs.nerd-icons
       epkgs.nix-ts-mode
       epkgs.orderless
       epkgs.rainbow-delimiters
