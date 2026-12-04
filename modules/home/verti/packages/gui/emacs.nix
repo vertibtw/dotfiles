@@ -27,9 +27,9 @@
     ];
 
     extraConfig = ''
-        ${theme.emacs}
-        ${builtins.readFile ./emacs/init.el}
-        (setq dashboard-banner-logo-title "${theme.editor-ascii}")
+      ${theme.emacs}
+      ${builtins.readFile ./emacs/init.el}
+      (setq dashboard-banner-logo-title "${theme.editor-ascii}")
     '';
   };
 }
