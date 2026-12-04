@@ -6,7 +6,14 @@ let
     (pkgs.writeShellScriptBin "scripts.yaoi" (import ./yaoi.nix))
     (pkgs.writeShellScriptBin "scripts.dirgrep" (import ./dirgrep.nix))
     (pkgs.writeShellScriptBin "scripts.wselector" (import ./wallpaper_selector.nix))
-    (pkgs.writers.writePython3Bin "scripts.hyprland_ipc" { } (builtins.readFile ./hyprland_ipc.py))
+    (pkgs.stdenv.mkDerivation {
+      name = "hyprland-ipc";
+      src = ./hyprland_ipc.rs;
+      dontUnpack = true;
+      nativeBuildInputs = [ pkgs.rustc ];
+      buildPhase = "rustc $src -O -o hyprland-ipc";
+      installPhase = "install -Dm755 hyprland-ipc $out/bin/scripts.hyprland_ipc";
+    })
   ];
 in
 {
