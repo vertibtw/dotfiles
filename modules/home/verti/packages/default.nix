@@ -53,6 +53,7 @@
       sops
       tree
       tty-clock
+      typescript-language-server
       unzip
       vim
       wget

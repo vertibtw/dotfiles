@@ -4,32 +4,43 @@
     enable = true;
     package = pkgs.emacs-pgtk;
 
-    # this is really cool, basically nix manages my packages instead of (m)elpa
     extraPackages = epkgs: [
+      # keep-sorted start
+      epkgs.company
+      epkgs.consult
+      epkgs.consult-lsp
+      epkgs.dashboard
+      epkgs.diff-hl
+      epkgs.eat
       epkgs.evil
       epkgs.evil-collection
-      epkgs.undo-fu
-      epkgs.treesit-auto
-      epkgs.treesit-grammars.with-all-grammars
-      epkgs.nix-ts-mode
-      epkgs.which-key
+      epkgs.evil-commentary
+      epkgs.evil-surround
       epkgs.general
       epkgs.lsp-mode
       epkgs.lsp-ui
-      epkgs.company
-      epkgs.vertico
-      epkgs.consult
-      epkgs.orderless
+      epkgs.magit
       epkgs.marginalia
+      epkgs.nerd-icons
       epkgs.neotree
+      epkgs.nix-ts-mode
+      epkgs.orderless
+      epkgs.rainbow-delimiters
+      epkgs.treesit-auto
+      epkgs.treesit-grammars.with-all-grammars
       epkgs.ultra-scroll
-      epkgs.dashboard
+      epkgs.undo-fu
+      epkgs.undo-fu-session
+      epkgs.vertico
+      epkgs.which-key
+      # keep-sorted end
     ];
 
     extraConfig = ''
-        ${theme.emacs}
-        ${builtins.readFile ./emacs/init.el}
-        (setq dashboard-banner-logo-title "${theme.editor-ascii}")
+      ;;; -*- lexical-binding: t; -*-
+      ${theme.emacs}
+      ${builtins.readFile ./emacs/init.el}
+      (setq dashboard-banner-logo-title "${theme.editor-ascii}")
     '';
   };
 }
