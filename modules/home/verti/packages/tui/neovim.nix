@@ -101,7 +101,11 @@
          capabilities = capabilities,
        })
 
-       vim.lsp.enable({ 'clangd', 'lua_ls', 'nil_ls' })
+       vim.lsp.config('rust_analyzer', {
+         capabilities = capabilities,
+       })
+
+       vim.lsp.enable({ 'clangd', 'lua_ls', 'nil_ls', 'rust_analyzer' })
 
        vim.lsp.inlay_hint.enable(true)
 
@@ -152,6 +156,7 @@
     extraPackages = with pkgs; [
       lua-language-server
       nil
+      rust-analyzer
       ripgrep
       fd
       gcc

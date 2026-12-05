@@ -49,6 +49,7 @@
       pyright
       python3
       ripgrep
+      rust-analyzer
       rustc
       sops
       tree

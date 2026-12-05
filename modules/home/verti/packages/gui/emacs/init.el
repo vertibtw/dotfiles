@@ -1,5 +1,4 @@
 ;;; -*- lexical-binding: t; -*-
-(setq use-package-always-ensure nil)
 
 (menu-bar-mode -1)
 (tool-bar-mode -1)
@@ -27,8 +26,8 @@
 
 (setq-default indent-tabs-mode nil
               tab-width 2
-              fill-column 80)
-(setq-default evil-shift-width 2)
+              fill-column 80
+              evil-shift-width 2)
 
 
 (delete-selection-mode 1)
@@ -76,26 +75,15 @@
   :config
   (evil-mode 1))
 
-(use-package evil-collection
-  :after evil
-  :config
-  (evil-collection-init))
+(use-package evil-collection :after evil :config (evil-collection-init))
 
 (use-package undo-fu)
 
-(use-package undo-fu-session
-  :config
-  (undo-fu-session-global-mode 1))
+(use-package undo-fu-session :config (undo-fu-session-global-mode 1))
 
-(use-package evil-surround
-  :after evil
-  :config
-  (global-evil-surround-mode 1))
+(use-package evil-surround :after evil :config (global-evil-surround-mode 1))
 
-(use-package evil-commentary
-  :after evil
-  :config
-  (evil-commentary-mode 1))
+(use-package evil-commentary :after evil :config (evil-commentary-mode 1))
 
 (setq completion-ignore-case t
       read-buffer-completion-ignore-case t
@@ -158,6 +146,7 @@
          (js-ts-mode . lsp-deferred)
          (typescript-ts-mode . lsp-deferred)
          (tsx-ts-mode . lsp-deferred)
+         (rust-ts-mode . lsp-deferred)
          (nix-ts-mode . lsp-deferred))
   :config
   (setq read-process-output-max (* 1024 1024)
@@ -189,10 +178,7 @@
         lsp-ui-sideline-show-symbol nil
         lsp-ui-peek-enable t))
 
-(use-package consult-lsp
-  :commands (consult-lsp-symbols
-             consult-lsp-file-symbols
-             consult-lsp-diagnostics))
+(use-package consult-lsp :commands (consult-lsp-symbols consult-lsp-file-symbols consult-lsp-diagnostics))
 
 (use-package diff-hl
   :hook ((prog-mode . diff-hl-mode)
@@ -205,15 +191,10 @@
   (diff-hl-margin-mode 1)
   (diff-hl-flydiff-mode 1))
 
-(use-package rainbow-delimiters
-  :hook (prog-mode . rainbow-delimiters-mode))
+(use-package rainbow-delimiters :hook (prog-mode . rainbow-delimiters-mode))
 
 (use-package magit
-  :commands (magit-status
-             magit-log-current
-             magit-blame
-             magit-commit
-             magit-diff-unstaged)
+  :commands (magit-status magit-log-current magit-blame magit-commit magit-diff-unstaged)
   :config
   (setq magit-display-buffer-function
         #'magit-display-buffer-same-window-except-diff-v1
@@ -234,8 +215,7 @@
             (lambda (&rest _)
               (display-line-numbers-mode -1))))
 
-(use-package eat
-  :commands eat)
+(use-package eat :commands eat)
 
 (require 'general)
 
