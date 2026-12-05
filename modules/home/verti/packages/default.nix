@@ -94,6 +94,7 @@
       nwg-displays
       nwg-look
       obs-studio
+      onlyoffice-desktopeditors
       osu-lazer-bin
       picom
       pkgs.kopuz
