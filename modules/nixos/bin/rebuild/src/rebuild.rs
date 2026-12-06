@@ -166,6 +166,7 @@ fn main() {
         "pretending this is reproducible...",
         ":3ing...",
         "eating your resources...",
+        "I ask of you: are you my master?",
     ];
     let random_message = || {
         SystemTime::now()
