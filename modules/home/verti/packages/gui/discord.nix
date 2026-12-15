@@ -19,30 +19,29 @@ in
       sunbird = {
         enable = true;
         config.plugins = {
-            #keep-sorted start
-            blur-nsfw.enable = true;
-            call-timer.enable = true;
-            collapse-channels.enable = true;
-            desktop-themes.enable = true;
-            emoji-spam.enable = true;
-            fakenitro.enable = true;
-            fix-embeds.enable = true;
-            global-badges.enable = true;
-            message-logger.enable = true;
-            native-titlebar.enable = true;
-            no-accidental-calls.enable = true;
-            no-ads.enable = true;
-            no-profile-themes.enable = true;
-            platform-indicators.enable = true;
-            reverse-image-search.enable = true;
-            send-timestamps.enable = true;
-            silent-typing.enable = true;
-            translate.enable = true;
-            #keep-sorted end
+          #keep-sorted start
+          blur-nsfw.enable = true;
+          call-timer.enable = true;
+          collapse-channels.enable = true;
+          desktop-themes.enable = true;
+          emoji-spam.enable = true;
+          fakenitro.enable = true;
+          fix-embeds.enable = true;
+          global-badges.enable = true;
+          message-logger.enable = true;
+          native-titlebar.enable = true;
+          no-accidental-calls.enable = true;
+          no-ads.enable = true;
+          no-profile-themes.enable = true;
+          platform-indicators.enable = true;
+          reverse-image-search.enable = true;
+          send-timestamps.enable = true;
+          silent-typing.enable = true;
+          translate.enable = true;
+          #keep-sorted end
         };
       };
     };
-
 
     goofcord = {
       enable = true;
