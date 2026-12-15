@@ -33,5 +33,10 @@
     allowUnfree = true;
   };
 
+  # idk where to put this, and idc it's gonna be messy for now
+  nixpkgs.config.allowUnfreePackages = [
+    "discord-phoenix"
+  ];
+
   programs.nix-ld.enable = true;
 }
