@@ -1,5 +1,5 @@
 {
-  description = "have a nice day <3";
+  description = "(˶˃ ᵕ ˂˶)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
