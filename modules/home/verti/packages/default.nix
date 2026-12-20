@@ -13,8 +13,8 @@
   ++ lib.optionals (profile == "desktop") [
     # keep-sorted start
     ./cursors
-    ./icons
     ./gui
+    ./icons
     ./wm
     # keep-sorted end
   ];
