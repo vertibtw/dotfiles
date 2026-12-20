@@ -1,30 +1,55 @@
-{ inputs, ... }:
+{ inputs, lib, ... }:
 {
   home.packages = [ inputs.vbar.packages.x86_64-linux.default ];
 
-  home.file.".vbar.ini".text = ''
-    theme = catppuccin mocha
-    [bar]
-    position = bottom
-    thickness = 10
+  home.file.".vbar.ini".text =
+    lib.generators.toINIWithGlobalSection {
+      mkKeyValue = lib.generators.mkKeyValueDefault { } " = ";
+    } {
+      globalSection = {
+        theme = "catppuccin mocha";
+        fonts = "Scientifica, JetBrainsMono NF";
+        "font-size" = 16;
+      };
 
-    modules-left = $launcher,workspaces,layout
-    modules-center = media
-    modules-right = $cpicker,$recorder,battery,volume,systray,clock
-    rounding = 0
+      sections = {
+        bar = {
+          position = "top";
+          thickness = 10;
+          "modules-left" = "$launcher,$separator,title,$separator,layout";
+          "modules-center" = "workspaces";
+          "modules-right" = "media,$separator,$cpicker,$recorder,volume,$separator,battery,clock,$separator,systray";
+          rounding = 0;
+        };
 
-    ws-indicator-type = id
+        workspaces = {
+          "ws-indicator-type" = "id";
+        };
 
-    [custom.cpicker]
-    label = 󰈊
-    exec = hyprpicker | wl-copy
+        title = {
+          icon = false;
+        };
 
-    [custom.launcher]
-    label = 
-    exec = if pgrep -x rofi > /dev/null; then pkill -x rofi; else rofi -show drun ; fi
+        "custom.cpicker" = {
+          label = "󰈊";
+          exec = "hyprpicker | wl-copy";
+        };
 
-    [custom.recorder]
-    label = 󰑋
-    exec = kitty wf-recorder --audio-backend=pipewire --audio /home/verti/r.mp4
-  '';
+        "custom.launcher" = {
+          label = "";
+          exec = "if pgrep -x rofi > /dev/null; then pkill -x rofi; else rofi -show drun ; fi";
+        };
+
+        "custom.recorder" = {
+          label = "󰑋";
+          exec = "kitty wf-recorder --audio-backend=pipewire --audio /home/verti/r.mp4";
+        };
+
+        "custom.separator" = {
+          label = "|";
+          type = "subtext";
+          rotate = true;
+        };
+      };
+    };
 }

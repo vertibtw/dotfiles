@@ -2,14 +2,52 @@
 // eval warnings, and I do not like looking at them.
 // also rust looks cool in the language overview on github
 use std::{
-    fs::File,
-    io::{IsTerminal, Read, Write},
-    process::{Command, Stdio},
+    env,
+    fs::{self, File},
+    io::{self, IsTerminal, Read, Write},
+    process::{self, Child, Command, ExitStatus, Stdio},
     thread,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
 const LOG: &str = "/tmp/last_nix_rebuild.log";
+const TIOCGWINSZ: u64 = 0x5413;
+const SPINNER_FRAMES: &[&str] = &["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+
+const MESSAGES: &[&str] = &[
+    "rebuilding... (๑•̀ㅂ•́)و✧",
+    "hiding eval warnings... (・ω・)",
+    "asking nix nicely... (｡•̀ᴗ-)✧",
+    "petting cats... (=^･ω･^=)",
+    "fetching half of cache.nixos.org... (￣▽￣)ノ",
+    "taking a long time because your config is ass... (￣▽￣;)",
+    "nix eval says no... (╥﹏╥)",
+    "searching for a package that doesn't exist... (・_・;)",
+    "the machine spirit demands another reboot... (｀・ω・´)",
+    "the flake is not flaking... (´･ω･`)",
+    "consulting the wonderful scrolls of the nix manual... (・ω・)ノ",
+    "sacrificing you to the nix gods... (￣▽￣)ノ",
+    "consulting the manual... (｀・ω・´)",
+    "larping touhou... (◕‿◕✿)",
+    "touching grass (deferred)... (˘ω˘)",
+    "pretending this is reproducible... (￢‿￢)",
+    ":3ing... :3",
+    "eating your resources... (๑´ڡ`๑)",
+    "I ask of you: are you my master? (｡•̀ᴗ-)✧",
+];
+
+// there's a crate for this but i don't wanna do that so
+#[repr(C)]
+struct WinSize {
+    rows: u16,
+    cols: u16,
+    x_pixel: u16,
+    y_pixel: u16,
+}
+
+unsafe extern "C" {
+    fn ioctl(fd: i32, request: u64, ...) -> i32;
+}
 
 struct LogTail {
     file: File,
@@ -18,36 +56,36 @@ struct LogTail {
 }
 
 impl LogTail {
-    fn new() -> std::io::Result<Self> {
+    fn new() -> io::Result<Self> {
         Ok(Self {
             file: File::open(LOG)?,
             buf: Vec::new(),
-            last: "starting...".into(),
+            last: "starting... (˘ω˘)".into(),
         })
     }
 
     fn poll(&mut self) -> &str {
-        let mut chunk = Vec::new();
-        if self.file.read_to_end(&mut chunk).is_ok() {
-            self.buf.extend_from_slice(&chunk);
-        }
+        let _ = self.file.read_to_end(&mut self.buf);
 
         if let Some(pos) = self.buf.iter().rposition(|&b| b == b'\n' || b == b'\r') {
-            let done: Vec<u8> = self.buf.drain(..=pos).collect();
-            let text = String::from_utf8_lossy(&done);
-            if let Some(line) = text
-                .split(|c: char| c == '\n' || c == '\r')
-                .rev()
-                .map(str::trim)
-                .find(|l| !l.is_empty())
-            {
-                self.last = strip_ansi(line).replace('\t', " ");
+            let new_last = {
+                let text = String::from_utf8_lossy(&self.buf[..=pos]);
+                text.split(|c: char| c == '\n' || c == '\r')
+                    .rev()
+                    .map(str::trim)
+                    .find(|line| !line.is_empty())
+                    .map(|line| strip_ansi(line).replace('\t', " "))
+            };
+            if let Some(line) = new_last {
+                self.last = line;
             }
+            self.buf.drain(..=pos);
         }
 
         if self.buf.len() > 64 * 1024 {
             self.buf.clear();
         }
+
         &self.last
     }
 }
@@ -68,21 +106,6 @@ fn strip_ansi(s: &str) -> String {
     }
     out
 }
-
-// there's a crate for this but i don't wanna do that so
-#[repr(C)]
-struct WinSize {
-    rows: u16,
-    cols: u16,
-    x_pixel: u16,
-    y_pixel: u16,
-}
-
-unsafe extern "C" {
-    fn ioctl(fd: i32, request: u64, ...) -> i32;
-}
-
-const TIOCGWINSZ: u64 = 0x5413;
 
 fn term_cols() -> usize {
     let mut ws = WinSize {
@@ -123,105 +146,99 @@ fn status_line(spinner: &str, message: &str, log_line: &str, cols: usize) -> Str
     )
 }
 
-fn main() {
-    let log_file = File::create(LOG).expect("failed to create log file");
-    let err_log = log_file.try_clone().expect("failed to clone log file");
+fn random_message() -> &'static str {
+    let index = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.subsec_nanos() as usize % MESSAGES.len())
+        .unwrap_or(0);
+    MESSAGES[index]
+}
 
-    let mut tail = LogTail::new().expect("failed to open log for reading");
-
-    let mut child = match Command::new("nixos-rebuild")
-        .args(std::env::args_os().skip(1))
-        .stdout(Stdio::from(log_file))
-        .stderr(Stdio::from(err_log))
-        .spawn()
-    {
-        Ok(child) => child,
-        Err(e) => {
-            eprintln!("failed to run nixos-rebuild: {e}");
-            std::process::exit(127);
-        }
-    };
-
-    let interactive = std::io::stdout().is_terminal();
-
-    //let spinner_frames = ["|", "/", "-", "\\"];
-    let spinner_frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]; // idk if i like this
-
-    let messages = [
-        "rebuilding...",
-        "hiding eval warnings...",
-        "asking nix nicely...",
-        "petting cats...",
-        "fetching half of cache.nixos.org...",
-        "taking a long time because your config is ass...",
-        "nix eval says no...",
-        "searching for a package that doesn't exist...",
-        "the machine spirit demands another reboot...",
-        "the flake is not flaking...",
-        "consulting the wonderful scrolls of the nix manual...",
-        "sacrificing you to the nix gods...",
-        "consulting the manual...",
-        "larping touhou...",
-        "touching grass (deferred)...",
-        "pretending this is reproducible...",
-        ":3ing...",
-        "eating your resources...",
-        "I ask of you: are you my master?",
-    ];
-    let random_message = || {
-        SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map(|d| d.subsec_nanos() as usize % messages.len())
-            .unwrap_or(0)
-    };
-    let mut m_index = random_message();
-    let mut tick: usize = 0;
+fn wait_with_spinner(child: &mut Child, tail: &mut LogTail) -> io::Result<ExitStatus> {
+    let interactive = io::stdout().is_terminal();
+    let mut message = random_message();
+    let mut tick = 0usize;
 
     let status = loop {
-        if let Some(status) = child.try_wait().expect("failed to wait on nixos-rebuild") {
+        if let Some(status) = child.try_wait()? {
             break status;
         }
 
-        let log_line = tail.poll().to_owned();
+        let log_line = tail.poll();
 
         if tick % 50 == 49 {
-            m_index = random_message();
+            message = random_message();
         }
 
         if interactive {
+            let spinner = SPINNER_FRAMES[tick % SPINNER_FRAMES.len()];
             print!(
                 "\r\x1b[2K{}",
-                status_line(
-                    spinner_frames[tick % spinner_frames.len()],
-                    messages[m_index],
-                    &log_line,
-                    term_cols(),
-                )
+                status_line(spinner, message, log_line, term_cols())
             );
-            std::io::stdout().flush().ok();
+            io::stdout().flush().ok();
         }
+
         thread::sleep(Duration::from_millis(200));
         tick += 1;
     };
 
     if interactive {
         print!("\r\x1b[2K");
-        std::io::stdout().flush().ok();
+        io::stdout().flush().ok();
     }
 
+    Ok(status)
+}
+
+fn report_failure(status: ExitStatus) -> ! {
+    let log = fs::read_to_string(LOG).unwrap_or_else(|_| "could not read log file".into());
+    let reason = match status.code() {
+        Some(code) => format!("exit code {code}"),
+        None => "killed by signal".to_owned(),
+    };
+
+    eprintln!("\x1b[31m󰅖\x1b[0m system rebuild failed ({reason}) (╥﹏╥). Log at {LOG}:");
+    eprintln!("{log}");
+    process::exit(status.code().unwrap_or(1));
+}
+
+fn main() {
+    let log_file = File::create(LOG).unwrap_or_else(|e| {
+        eprintln!("failed to create log file: {e} (╥﹏╥)");
+        process::exit(1);
+    });
+    let err_log = log_file.try_clone().unwrap_or_else(|e| {
+        eprintln!("failed to clone log file: {e} (╥﹏╥)");
+        process::exit(1);
+    });
+    let mut tail = LogTail::new().unwrap_or_else(|e| {
+        eprintln!("failed to open log file: {e} (╥﹏╥)");
+        process::exit(1);
+    });
+
+    let mut child = match Command::new("nixos-rebuild")
+        .args(env::args_os().skip(1))
+        .stdout(Stdio::from(log_file))
+        .stderr(Stdio::from(err_log))
+        .spawn()
+    {
+        Ok(child) => child,
+        Err(e) => {
+            eprintln!("failed to run nixos-rebuild: {e} (╥﹏╥)");
+            process::exit(127);
+        }
+    };
+
+    let status = wait_with_spinner(&mut child, &mut tail).unwrap_or_else(|e| {
+        eprintln!("\x1b[1;31m✗\x1b[0m failed to wait on nixos-rebuild: {e} (╥﹏╥)");
+        process::exit(1);
+    });
+
     if status.success() {
-        println!("\x1b[32m󰄬\x1b[0m system rebuilt successfully!");
+        println!("\x1b[32m󰄬\x1b[0m system rebuilt successfully! \x1b[1;35m(≧▽≦)\x1b[0m");
         println!("logs at {LOG}");
     } else {
-        let log =
-            std::fs::read_to_string(LOG).unwrap_or_else(|_| "could not read log file".into());
-
-        let reason = match status.code() {
-            Some(code) => format!("exit code {code}"),
-            None => "killed by signal".to_owned(),
-        };
-        eprintln!("\x1b[31m󰅖\x1b[0m system rebuild failed ({reason}). Log at {LOG}:");
-        eprintln!("{log}");
-        std::process::exit(status.code().unwrap_or(1));
+        report_failure(status);
     }
 }

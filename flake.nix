@@ -5,7 +5,11 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nur.url = "github:nix-community/NUR";
     vbar.url = "github:vertibtw/vbar";
-    nixcord.url = "github:4evy/nixcord";
+    # Pinned: Phoenix >= 2.0.101905 no longer contains the
+    # "desktop_access_gate_blocked" anchor that Equicord's NoAccountGate patch
+    # searches for, so the access-gate patch fails and Discord stays blank.
+    # This revision pairs Equicord e8c9014d with Phoenix 2.0.101828.
+    nixcord.url = "github:4evy/nixcord/da8c73cb59a36564e815a04cbfb106f8611a71fd";
 
     qs-git = {
       url = "git+https://git.outfoxxed.me/outfoxxed/quickshell";
