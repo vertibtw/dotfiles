@@ -1,4 +1,6 @@
 *.json linguist-detectable=true
+*.qml linguist-detectable=false
+
 flake.lock linguist-generated=true
 
 * text=auto eol=lf
@@ -9,3 +11,4 @@ flake.lock linguist-generated=true
 *.ttf binary
 *.otf binary
 *.woff2 binary
+
