@@ -11,7 +11,7 @@
         globalSection = {
           theme = "catppuccin mocha";
           fonts = "Scientifica, JetBrainsMono NF";
-          "font-size" = 16;
+          "font-size" = 15;
         };
 
         sections = {

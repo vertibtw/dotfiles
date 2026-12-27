@@ -1,3 +1,4 @@
+local altTab = require("gui.alt_tab")
 local colorscheme = require("colorscheme")
 -- APPS
 
@@ -30,7 +31,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("dunst")
     hl.exec_cmd("vesktop -m --ozone-platform wayland --enable-blink-features=MiddleClickAutoscroll")
     hl.exec_cmd("vbar")
-    hl.exec_cmd("qs -p /home/verti/.config/hypr/desktop_icons.qml") -- probably shouldn't hardcode this idc tho fuck you
+    hl.exec_cmd("qs -p /home/verti/.config/hypr/gui/desktop_icons.qml") -- probably shouldn't hardcode this idc tho fuck you
+
+    altTab.startAltTabOverlay()
 
     hl.exec_cmd("scripts.hyprland_ipc")
 end)
@@ -38,6 +41,7 @@ end)
 for i = 0, 20 do
     hl.exec_cmd("hyprctl notify 1 2000 0 hello")
 end
+
 
 -- MONITORS
 require("monitors")
@@ -139,6 +143,9 @@ hl.config({
 -- BINDS
 
 local mainMod = "SUPER"
+
+hl.bind(mainMod .. "+ TAB", function() altTab.cycle(true) end, {repeating = true})
+hl.bind(mainMod .. "+ SHIFT + TAB", function() altTab.cycle(false) end, {repeating = true})
 
 hl.bind(mainMod .. "+ SHIFT + RETURN", hl.dsp.exec_cmd(apps.terminal))
 hl.bind(mainMod .. "+ SHIFT + C", hl.dsp.window.close())

@@ -124,6 +124,7 @@
       xev
       xrandr
       xsetroot
+      ghidra
       # keep-sorted end
     ];
 }
