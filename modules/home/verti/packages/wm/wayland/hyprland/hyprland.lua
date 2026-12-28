@@ -33,7 +33,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("vbar")
     hl.exec_cmd("qs -p /home/verti/.config/hypr/gui/desktop_icons.qml") -- probably shouldn't hardcode this idc tho fuck you
 
-    altTab.startAltTabOverlay()
+    altTab.startOverlay()
 
     hl.exec_cmd("scripts.hyprland_ipc")
 end)
