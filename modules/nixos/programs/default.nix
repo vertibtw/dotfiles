@@ -8,6 +8,7 @@
     ./steam.nix
     ./waydroid.nix
     ./zsh.nix
+    ./java.nix
     # keep-sorted end
   ];
 }

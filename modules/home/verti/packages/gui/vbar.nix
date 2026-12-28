@@ -1,7 +1,6 @@
 { inputs, lib, ... }:
 {
   home.packages = [ inputs.vbar.packages.x86_64-linux.default ];
-
   home.file.".vbar.ini".text =
     lib.generators.toINIWithGlobalSection
       {
@@ -18,11 +17,14 @@
           bar = {
             position = "top";
             thickness = 10;
+            margin-top = 5;
+            margin-left = 10;
+            margin-right = 10;
             "modules-left" = "$launcher,$separator,title,$separator,layout";
             "modules-center" = "workspaces";
             "modules-right" =
               "media,$separator,$cpicker,$recorder,volume,$separator,battery,clock,$separator,systray";
-            rounding = 0;
+            rounding = 5;
           };
 
           workspaces = {

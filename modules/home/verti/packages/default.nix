@@ -52,6 +52,7 @@
       ripgrep
       rust-analyzer
       rustc
+      scanmem
       sops
       tree
       tty-clock
@@ -125,6 +126,7 @@
       xrandr
       xsetroot
       ghidra
+      vulkan-tools
       # keep-sorted end
     ];
 }
