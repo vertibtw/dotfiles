@@ -8,6 +8,6 @@
   wsl.enable = true;
   wsl.defaultUser = "verti";
 
-  networking.hostName = "marisa";
+  networking.hostName = "wilderness";
   system.stateVersion = "25.11";
 }

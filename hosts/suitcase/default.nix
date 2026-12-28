@@ -4,7 +4,7 @@
     ./hardware-configuration.nix
   ];
 
-  networking.hostName = "reimu";
+  networking.hostName = "suitcase";
   system.stateVersion = "25.11";
 
   hardware.graphics.enable = true;

@@ -55,14 +55,14 @@
     in
     {
       nixosConfigurations = {
-        reimu = mkHost {
-          hostname = "reimu";
+        suitcase = mkHost {
+          hostname = "suitcase";
           extraArgs = {
             profile = "desktop";
           };
         };
-        marisa = mkHost {
-          hostname = "marisa";
+        wilderness = mkHost {
+          hostname = "wilderness";
           extraArgs = {
             profile = "wsl";
           };

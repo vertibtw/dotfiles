@@ -24,7 +24,7 @@
     functions = {
       nr = ''
         helium-upd /home/verti/dotfiles
-        sudo rebuild switch --flake /home/verti/dotfiles/#reimu $argv
+        sudo rebuild switch --flake /home/verti/dotfiles/#suitcase $argv
       '';
     };
   };

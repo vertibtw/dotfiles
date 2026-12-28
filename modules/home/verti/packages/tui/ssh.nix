@@ -1,7 +1,7 @@
 { config, ... }:
 {
-  sops.secrets."reimu/ssh-pv" = { };
-  sops.secrets."reimu/ssh-pub" = {
+  sops.secrets."suitcase/ssh-pv" = { };
+  sops.secrets."suitcase/ssh-pub" = {
     path = "${config.home.homeDirectory}/.ssh/id_ed25519.pub";
   };
 
@@ -11,7 +11,7 @@
     matchBlocks."github.com" = {
       hostname = "github.com";
       user = "git";
-      identityFile = config.sops.secrets."reimu/ssh-pv".path; # TODO: make it work for marisa
+      identityFile = config.sops.secrets."suitcase/ssh-pv".path; # TODO: make it work for wilderness
       identitiesOnly = true;
     };
     matchBlocks."*" = {

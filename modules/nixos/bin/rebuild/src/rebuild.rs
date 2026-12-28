@@ -37,7 +37,7 @@ const MESSAGES: &[&str] = &[
     "consulting the wonderful scrolls of the nix manual... (・ω・)ノ",
     "sacrificing you to the nix gods... (￣▽￣)ノ",
     "consulting the manual... (｀・ω・´)",
-    "larping touhou... (◕‿◕✿)",
+    "reversing time... (◕‿◕✿)",
     "touching grass (deferred)... (˘ω˘)",
     ":3ing... :3",
     "eating your resources... (๑´ڡ`๑)",
