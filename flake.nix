@@ -1,5 +1,5 @@
 {
-  description = "(˶˃ ᵕ ˂˶)";
+  description = "eating beans is the sin of sins";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

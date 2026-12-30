@@ -39,15 +39,16 @@ const MESSAGES: &[&str] = &[
     "consulting the manual... (｀・ω・´)",
     "reversing time... (◕‿◕✿)",
     "touching grass (deferred)... (˘ω˘)",
+    "greetings! today your shirt matches the color of your eyes very well (◕‿◕✿)",
     ":3ing... :3",
     "eating your resources... (๑´ڡ`๑)",
     "I ask of you: are you my master? (｡•̀ᴗ-)✧",
 ];
 
 const EVAL_MESSAGES: &[&str] = &[
-    "evaluating your questionable life choices... (・ω・)",
+    "evaluating your slop... (・ω・)",
     "reading nix files... (｀・ω・´)",
-    "convincing the module system... (￣▽￣)",
+    "convincing the thing... (￣▽￣)",
     "taking a long time because your config is ass... (￣▽￣;)",
     "asking nix what it thinks... (｡•̀ᴗ-)✧",
 ];
@@ -55,7 +56,6 @@ const EVAL_MESSAGES: &[&str] = &[
 const FETCH_MESSAGES: &[&str] = &[
     "downloading more bloat... (￣▽￣)",
     "searching for a package that doesn't exist... (・_・;)",
-    "asking the binary cache nicely... (｡•̀ᴗ-)✧",
     "copying paths from the internet... (・_・;)",
     "unpacking tarballs... (๑´ڡ`๑)",
 ];
