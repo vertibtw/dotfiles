@@ -9,6 +9,7 @@ lib.mkIf (profile == "desktop") {
     settings = {
       animation = "dur_file";
       dur_file_path = "/etc/ly/blackhole-smooth-240x67.dur";
+      full_color = true;
     };
   };
 

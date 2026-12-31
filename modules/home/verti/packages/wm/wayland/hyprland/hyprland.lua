@@ -30,7 +30,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("nm-applet")
     hl.exec_cmd("dunst")
     hl.exec_cmd("vesktop -m --ozone-platform wayland --enable-blink-features=MiddleClickAutoscroll")
-    hl.exec_cmd("vbar")
+    hl.exec_cmd("pkill -x vbar; vbar")
     hl.exec_cmd("qs -p /home/verti/.config/hypr/gui/desktop_icons.qml") -- probably shouldn't hardcode this idc tho fuck you
 
     altTab.startOverlay()
